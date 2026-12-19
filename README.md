@@ -156,6 +156,30 @@ The Python dependency is pinned in `requirements.txt`:
 
 - `jq` — used for JSON configuration processing when available. The collector falls back to Python when it is not installed.
 
+## 🌐 GitHub Pages Publication
+
+The dashboard is published from the repository root to the existing `main` branch. The generated report at `reports/index.html` is copied to the root `index.html` after each successful hourly collection.
+
+The publishing script verifies that the generated report exists and is non-empty, copies it to the repository root, commits only `index.html` when its contents changed, and pushes it to `origin/main`. It uses a `flock` lock to prevent overlapping publisher processes.
+
+No SQLite database, raw feed data, status records, logs, credentials, or private configuration is staged or published. The generated dashboard uses only inline CSS, inline JavaScript, and inline SVG, so no additional static assets are required.
+
+The existing hourly cron entry is:
+
+```cron
+0 * * * * cd /path/to/cyber-threat-intelligence && /path/to/cyber-threat-intelligence/scripts/main.sh >> /path/to/cyber-threat-intelligence/logs/cron.log 2>&1
+```
+
+`main.sh` performs the sequence:
+
+1. Acquire the collection lock.
+2. Collect sources.
+3. Process and store intelligence.
+4. Generate `reports/index.html`.
+5. Run `scripts/publish.sh` only if the report is present and non-empty.
+
+The publisher uses the current Git authentication configuration. Do not add SSH keys, personal access tokens, or account credentials to project files, environment files, scripts, or shell history.
+
 ## 🚀 Installation
 
 Clone or navigate to the project directory:
@@ -209,6 +233,42 @@ This runs the complete pipeline, including:
 2. Data processing.
 3. Database updates.
 4. HTML report generation.
+5. Root dashboard publication through the configured Git remote.
+
+The manual run publishes only after all previous stages succeed. A source failure is recorded in the report, but a collection failure or report-generation failure stops publication.
+
+### Test Publication Manually
+
+From the project root:
+
+```bash
+./scripts/main.sh
+```
+
+To test only the publisher using the current generated report:
+
+```bash
+./scripts/publish.sh
+```
+
+To verify that only the public dashboard is staged before a push:
+
+```bash
+git status --short
+git diff --cached --name-only
+```
+
+The intended staged publication file is only:
+
+```text
+index.html
+```
+
+To inspect the configured cron entry:
+
+```bash
+crontab -l
+```
 
 ### Collect Sources Only
 
@@ -285,7 +345,8 @@ cyber-threat-intelligence/
 │   ├── main.sh
 │   ├── collect_sources.sh
 │   ├── process_data.py
-│   └── generate_report.py
+│   ├── generate_report.py
+│   └── publish.sh
 │
 ├── requirements.txt
 ├── install.sh
@@ -299,8 +360,10 @@ cyber-threat-intelligence/
 | `data/intelligence.db` | Normalized historical intelligence records. |
 | `data/raw/<run-id>/` | Raw source responses for auditing and debugging. |
 | `data/status/` | Individual source collection results and failures. |
-| `reports/index.html` | Latest generated intelligence report. |
-| `logs/execution.log` | Collector execution history. |
+| `reports/index.html` | Local generated intelligence report before publication. |
+| `index.html` | Public GitHub Pages dashboard entrypoint. |
+| `scripts/publish.sh` | Safe root-dashboard copy, commit, and push workflow. |
+| `logs/execution.log` | Collector execution history; never published. |
 | `logs/cron.log` | Scheduled execution output. |
 
 **Reporting window:** The report displays the last 24 hours of intelligence, but historical SQLite records are retained independently of the reporting window.

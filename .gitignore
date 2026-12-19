@@ -1,0 +1,20 @@
+# Runtime intelligence and private operational data
+/data/*.db
+/data/*.db-*
+/data/.run.lock
+/data/.publish.lock
+/data/raw/
+/data/status/
+/logs/
+/reports/
+
+# Python and local environment files
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+
+# Keep the GitHub Pages entrypoint public
+!/index.html

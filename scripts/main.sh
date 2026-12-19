@@ -41,4 +41,6 @@ fi
 
 "$PYTHON_BIN" "$ROOT_DIR/scripts/process_data.py" --root "$ROOT_DIR" --run-id "$RUN_ID" | tee -a "$LOG_FILE"
 "$PYTHON_BIN" "$ROOT_DIR/scripts/generate_report.py" --root "$ROOT_DIR" --run-id "$RUN_ID" | tee -a "$LOG_FILE"
+[[ -s "$ROOT_DIR/reports/index.html" ]] || { log "generated report is missing or empty; publish skipped"; exit 1; }
+"$ROOT_DIR/scripts/publish.sh"
 log "run_id=$RUN_ID completed report=$ROOT_DIR/reports/index.html"
