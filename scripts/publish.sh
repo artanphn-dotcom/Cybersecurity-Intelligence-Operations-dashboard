@@ -25,8 +25,25 @@ mkdir -p "$ROOT_DIR/logs" "$ROOT_DIR/data"
 exec 8>"$LOCK_FILE"
 flock -n 8 || { log "another publish is already running; skipping"; exit 0; }
 
+push_pending_commits() {
+  local remote_ref="origin/$BRANCH" ahead
+  if ! git -C "$ROOT_DIR" rev-parse --verify "$remote_ref" >/dev/null 2>&1; then
+    log "remote tracking ref $remote_ref is unavailable; attempting push"
+    git -C "$ROOT_DIR" push origin "$BRANCH" >> "$LOG_FILE" 2>&1 || fail "git push failed"
+    log "published pending commits to origin/$BRANCH"
+    return 0
+  fi
+  ahead="$(git -C "$ROOT_DIR" rev-list --count "$remote_ref..$BRANCH")"
+  if (( ahead > 0 )); then
+    git -C "$ROOT_DIR" push origin "$BRANCH" >> "$LOG_FILE" 2>&1 || fail "git push failed"
+    log "published $ahead pending commit(s) to origin/$BRANCH"
+  else
+    log "no dashboard change and no pending commits; nothing to publish"
+  fi
+}
+
 if [[ -f "$PUBLIC" ]] && cmp -s "$SOURCE" "$PUBLIC"; then
-  log "no dashboard change; nothing to commit"
+  push_pending_commits
   exit 0
 fi
 
@@ -42,8 +59,8 @@ staged="$(git -C "$ROOT_DIR" diff --cached --name-only --diff-filter=ACMRTUXB)"
 }
 
 if git -C "$ROOT_DIR" diff --cached --quiet -- "$PUBLIC"; then
-  log "no dashboard change after staging; nothing to commit"
   git -C "$ROOT_DIR" reset -- "$PUBLIC" >/dev/null 2>&1 || true
+  push_pending_commits
   exit 0
 fi
 
