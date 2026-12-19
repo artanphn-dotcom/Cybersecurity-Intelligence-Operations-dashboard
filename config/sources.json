@@ -1,0 +1,42 @@
+{
+  "window_hours": 48,
+  "dashboard_window_hours": 24,
+  "nvd": {
+    "enabled": true,
+    "name": "NIST NVD",
+    "type": "nvd",
+    "url": "https://services.nvd.nist.gov/rest/json/cves/2.0",
+    "timeout": 30,
+    "retries": 3
+  },
+  "cisa_kev": {
+    "enabled": true,
+    "name": "CISA KEV",
+    "type": "cisa_kev",
+    "url": "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json",
+    "timeout": 30,
+    "retries": 3
+  },
+  "rss": [
+    {"enabled": true, "name": "BleepingComputer", "type": "rss", "url": "https://www.bleepingcomputer.com/feed/", "timeout": 30, "retries": 3},
+    {"enabled": true, "name": "The Hacker News", "type": "rss", "url": "https://feeds.feedburner.com/TheHackersNews", "timeout": 30, "retries": 3},
+    {"enabled": true, "name": "SecurityWeek", "type": "rss", "url": "https://feeds.feedburner.com/securityweek", "timeout": 30, "retries": 3},
+    {"enabled": true, "name": "Dark Reading", "type": "rss", "url": "https://www.darkreading.com/rss.xml", "timeout": 30, "retries": 3},
+    {"enabled": true, "name": "Krebs on Security", "type": "rss", "url": "https://krebsonsecurity.com/feed/", "timeout": 30, "retries": 3},
+    {"enabled": true, "name": "SANS Internet Storm Center", "type": "rss", "url": "https://isc.sans.edu/rssfeed.xml", "timeout": 30, "retries": 3},
+    {"enabled": true, "name": "Cisco Talos", "type": "rss", "url": "https://blog.talosintelligence.com/feeds/posts/default", "timeout": 30, "retries": 3},
+    {"enabled": true, "name": "Microsoft Security Blog", "type": "rss", "url": "https://www.microsoft.com/en-us/security/blog/feed/", "timeout": 30, "retries": 3},
+    {"enabled": true, "name": "Google Cloud Security Blog", "type": "rss", "url": "https://cloud.google.com/blog/products/identity-security/rss", "timeout": 30, "retries": 3},
+    {"enabled": true, "name": "Unit 42", "type": "rss", "url": "https://unit42.paloaltonetworks.com/feed/", "timeout": 30, "retries": 3},
+    {"enabled": true, "name": "CrowdStrike", "type": "rss", "url": "https://www.crowdstrike.com/en-us/blog/feed/", "timeout": 30, "retries": 3},
+    {"enabled": true, "name": "Rapid7", "type": "rss", "url": "https://www.rapid7.com/blog/rss.xml", "timeout": 30, "retries": 3},
+    {"enabled": true, "name": "Recorded Future", "type": "rss", "url": "https://www.recordedfuture.com/feed", "timeout": 30, "retries": 3},
+    {"enabled": true, "name": "Ars Technica", "type": "rss", "url": "https://arstechnica.com/feed/", "timeout": 30, "retries": 3},
+    {"enabled": true, "name": "The Register", "type": "rss", "url": "https://www.theregister.com/headlines.atom", "timeout": 30, "retries": 3},
+    {"enabled": true, "name": "CISA Advisories", "type": "rss", "url": "https://www.cisa.gov/cyber-advisories/.rss.xml", "timeout": 30, "retries": 3},
+    {"enabled": true, "name": "Cloudflare Status", "type": "status", "url": "https://www.cloudflarestatus.com/status/feed", "timeout": 30, "retries": 2},
+    {"enabled": true, "name": "GitHub Status", "type": "status", "url": "https://githubstatus.com/rss", "timeout": 30, "retries": 2},
+    {"enabled": true, "name": "OpenAI Status", "type": "status", "url": "https://status.openai.com/rss.xml", "timeout": 30, "retries": 2},
+    {"enabled": true, "name": "Zoom Status", "type": "status", "url": "https://www.zoomstatus.com/rss.xml", "timeout": 30, "retries": 2}
+  ]
+}

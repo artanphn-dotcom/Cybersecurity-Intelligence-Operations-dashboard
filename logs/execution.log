@@ -1,0 +1,400 @@
+[2026-12-19T00:40:45Z] run_id=20261219T004045Z started
+OK   BleepingComputer
+OK   The Hacker News
+OK   SecurityWeek
+OK   Dark Reading
+OK   Krebs on Security
+OK   SANS Internet Storm Center
+FAIL Cisco Talos
+OK   Microsoft Security Blog
+OK   Google Cloud Security Blog
+OK   Unit 42
+OK   CrowdStrike
+FAIL Rapid7
+OK   Recorded Future
+FAIL NIST NVD
+OK   CISA KEV
+20261219T004045Z
+{"run_id": "20261219T004045Z", "items": 1899, "failures": 3}
+/home/artan/website/cyber-threat-intelligence/reports/latest.html
+[2026-12-19T00:41:06Z] run_id=20261219T004045Z completed report=/home/artan/website/cyber-threat-intelligence/reports/latest.html
+[2026-12-19T00:54:05Z] run_id=20261219T005405Z started
+OK   BleepingComputer
+OK   The Hacker News
+OK   SecurityWeek
+OK   Dark Reading
+OK   Krebs on Security
+OK   SANS Internet Storm Center
+FAIL Cisco Talos
+OK   Microsoft Security Blog
+OK   Google Cloud Security Blog
+OK   Unit 42
+OK   CrowdStrike
+FAIL Rapid7
+OK   Recorded Future
+OK   Ars Technica
+OK   The Register
+FAIL CISA Advisories
+FAIL Cloudflare Status
+OK   GitHub Status
+FAIL OpenAI Status
+FAIL Zoom Status
+FAIL NIST NVD
+OK   CISA KEV
+20261219T005405Z
+{"run_id": "20261219T005405Z", "items": 1990, "failures": 7}
+/home/artan/website/cyber-threat-intelligence/reports/latest.html
+[2026-12-19T00:54:56Z] run_id=20261219T005405Z completed report=/home/artan/website/cyber-threat-intelligence/reports/latest.html
+[2026-12-19T01:00:01Z] run_id=20261219T010001Z started
+OK   BleepingComputer
+OK   The Hacker News
+OK   SecurityWeek
+OK   Dark Reading
+OK   Krebs on Security
+OK   SANS Internet Storm Center
+FAIL Cisco Talos
+OK   Microsoft Security Blog
+OK   Google Cloud Security Blog
+OK   Unit 42
+OK   CrowdStrike
+FAIL Rapid7
+OK   Recorded Future
+OK   Ars Technica
+OK   The Register
+FAIL CISA Advisories
+FAIL Cloudflare Status
+OK   GitHub Status
+FAIL OpenAI Status
+FAIL Zoom Status
+FAIL NIST NVD
+OK   CISA KEV
+20261219T010001Z
+{"run_id": "20261219T010001Z", "items": 1990, "failures": 7}
+/home/artan/website/cyber-threat-intelligence/reports/latest.html
+[2026-12-19T01:00:43Z] run_id=20261219T010001Z completed report=/home/artan/website/cyber-threat-intelligence/reports/latest.html
+[2026-12-19T02:00:01Z] run_id=20261219T020001Z started
+OK   BleepingComputer
+OK   The Hacker News
+OK   SecurityWeek
+OK   Dark Reading
+OK   Krebs on Security
+OK   SANS Internet Storm Center
+FAIL Cisco Talos
+OK   Microsoft Security Blog
+OK   Google Cloud Security Blog
+OK   Unit 42
+OK   CrowdStrike
+FAIL Rapid7
+OK   Recorded Future
+OK   Ars Technica
+OK   The Register
+FAIL CISA Advisories
+FAIL Cloudflare Status
+OK   GitHub Status
+FAIL OpenAI Status
+FAIL Zoom Status
+FAIL NIST NVD
+OK   CISA KEV
+20261219T020001Z
+{"run_id": "20261219T020001Z", "items": 1990, "failures": 7}
+/home/artan/website/cyber-threat-intelligence/reports/latest.html
+[2026-12-19T02:01:04Z] run_id=20261219T020001Z completed report=/home/artan/website/cyber-threat-intelligence/reports/latest.html
+[2026-12-19T03:00:01Z] run_id=20261219T030001Z started
+OK   BleepingComputer
+OK   The Hacker News
+OK   SecurityWeek
+OK   Dark Reading
+OK   Krebs on Security
+OK   SANS Internet Storm Center
+FAIL Cisco Talos
+OK   Microsoft Security Blog
+OK   Google Cloud Security Blog
+OK   Unit 42
+OK   CrowdStrike
+FAIL Rapid7
+OK   Recorded Future
+OK   Ars Technica
+OK   The Register
+FAIL CISA Advisories
+FAIL Cloudflare Status
+OK   GitHub Status
+FAIL OpenAI Status
+FAIL Zoom Status
+FAIL NIST NVD
+OK   CISA KEV
+20261219T030001Z
+{"run_id": "20261219T030001Z", "items": 1989, "failures": 7}
+/home/artan/website/cyber-threat-intelligence/reports/latest.html
+[2026-12-19T03:00:37Z] run_id=20261219T030001Z completed report=/home/artan/website/cyber-threat-intelligence/reports/latest.html
+[2026-12-19T04:00:01Z] run_id=20261219T040001Z started
+OK   BleepingComputer
+OK   The Hacker News
+OK   SecurityWeek
+OK   Dark Reading
+OK   Krebs on Security
+OK   SANS Internet Storm Center
+FAIL Cisco Talos
+OK   Microsoft Security Blog
+OK   Google Cloud Security Blog
+OK   Unit 42
+OK   CrowdStrike
+FAIL Rapid7
+OK   Recorded Future
+OK   Ars Technica
+OK   The Register
+FAIL CISA Advisories
+FAIL Cloudflare Status
+OK   GitHub Status
+FAIL OpenAI Status
+FAIL Zoom Status
+FAIL NIST NVD
+OK   CISA KEV
+20261219T040001Z
+{"run_id": "20261219T040001Z", "items": 1988, "failures": 7}
+/home/artan/website/cyber-threat-intelligence/reports/latest.html
+[2026-12-19T04:00:56Z] run_id=20261219T040001Z completed report=/home/artan/website/cyber-threat-intelligence/reports/latest.html
+[2026-12-19T05:00:01Z] run_id=20261219T050001Z started
+OK   BleepingComputer
+OK   The Hacker News
+OK   SecurityWeek
+OK   Dark Reading
+OK   Krebs on Security
+OK   SANS Internet Storm Center
+FAIL Cisco Talos
+OK   Microsoft Security Blog
+OK   Google Cloud Security Blog
+OK   Unit 42
+OK   CrowdStrike
+FAIL Rapid7
+OK   Recorded Future
+OK   Ars Technica
+OK   The Register
+FAIL CISA Advisories
+FAIL Cloudflare Status
+OK   GitHub Status
+FAIL OpenAI Status
+FAIL Zoom Status
+FAIL NIST NVD
+OK   CISA KEV
+20261219T050001Z
+{"run_id": "20261219T050001Z", "items": 1988, "failures": 7}
+/home/artan/website/cyber-threat-intelligence/reports/latest.html
+[2026-12-19T05:00:41Z] run_id=20261219T050001Z completed report=/home/artan/website/cyber-threat-intelligence/reports/latest.html
+[2026-12-19T06:00:01Z] run_id=20261219T060001Z started
+OK   BleepingComputer
+OK   The Hacker News
+OK   SecurityWeek
+OK   Dark Reading
+OK   Krebs on Security
+OK   SANS Internet Storm Center
+FAIL Cisco Talos
+OK   Microsoft Security Blog
+OK   Google Cloud Security Blog
+OK   Unit 42
+OK   CrowdStrike
+FAIL Rapid7
+OK   Recorded Future
+OK   Ars Technica
+OK   The Register
+FAIL CISA Advisories
+FAIL Cloudflare Status
+OK   GitHub Status
+FAIL OpenAI Status
+FAIL Zoom Status
+FAIL NIST NVD
+OK   CISA KEV
+20261219T060001Z
+{"run_id": "20261219T060001Z", "items": 1986, "failures": 7}
+/home/artan/website/cyber-threat-intelligence/reports/latest.html
+[2026-12-19T06:00:39Z] run_id=20261219T060001Z completed report=/home/artan/website/cyber-threat-intelligence/reports/latest.html
+[2026-12-19T08:00:01Z] run_id=20261219T080001Z started
+OK   BleepingComputer
+OK   The Hacker News
+OK   SecurityWeek
+OK   Dark Reading
+OK   Krebs on Security
+OK   SANS Internet Storm Center
+FAIL Cisco Talos
+OK   Microsoft Security Blog
+OK   Google Cloud Security Blog
+OK   Unit 42
+OK   CrowdStrike
+FAIL Rapid7
+OK   Recorded Future
+OK   Ars Technica
+OK   The Register
+FAIL CISA Advisories
+FAIL Cloudflare Status
+OK   GitHub Status
+FAIL OpenAI Status
+FAIL Zoom Status
+FAIL NIST NVD
+OK   CISA KEV
+20261219T080001Z
+{"run_id": "20261219T080001Z", "items": 1987, "failures": 7}
+/home/artan/website/cyber-threat-intelligence/reports/latest.html
+[2026-12-19T08:00:37Z] run_id=20261219T080001Z completed report=/home/artan/website/cyber-threat-intelligence/reports/latest.html
+[2026-12-19T08:49:56Z] run_id=20261219T084956Z started
+OK   BleepingComputer
+OK   The Hacker News
+OK   SecurityWeek
+OK   Dark Reading
+OK   Krebs on Security
+OK   SANS Internet Storm Center
+FAIL Cisco Talos
+OK   Microsoft Security Blog
+OK   Google Cloud Security Blog
+OK   Unit 42
+OK   CrowdStrike
+FAIL Rapid7
+OK   Recorded Future
+OK   Ars Technica
+OK   The Register
+FAIL CISA Advisories
+FAIL Cloudflare Status
+OK   GitHub Status
+FAIL OpenAI Status
+FAIL Zoom Status
+FAIL NIST NVD
+OK   CISA KEV
+20261219T084956Z
+{"run_id": "20261219T084956Z", "items": 1984, "failures": 7}
+/home/artan/website/cyber-threat-intelligence/reports/latest.html
+/home/artan/website/cyber-threat-intelligence/reports/soc-dashboard.html
+[2026-12-19T08:50:32Z] run_id=20261219T084956Z completed reports=/home/artan/website/cyber-threat-intelligence/reports/latest.html /home/artan/website/cyber-threat-intelligence/reports/soc-dashboard.html
+[2026-12-19T09:00:01Z] run_id=20261219T090001Z started
+OK   BleepingComputer
+OK   The Hacker News
+OK   SecurityWeek
+OK   Dark Reading
+OK   Krebs on Security
+OK   SANS Internet Storm Center
+FAIL Cisco Talos
+OK   Microsoft Security Blog
+OK   Google Cloud Security Blog
+OK   Unit 42
+OK   CrowdStrike
+FAIL Rapid7
+OK   Recorded Future
+OK   Ars Technica
+OK   The Register
+FAIL CISA Advisories
+FAIL Cloudflare Status
+OK   GitHub Status
+FAIL OpenAI Status
+FAIL Zoom Status
+FAIL NIST NVD
+OK   CISA KEV
+20261219T090001Z
+{"run_id": "20261219T090001Z", "items": 1984, "failures": 7}
+/home/artan/website/cyber-threat-intelligence/reports/latest.html
+/home/artan/website/cyber-threat-intelligence/reports/soc-dashboard.html
+[2026-12-19T09:00:40Z] run_id=20261219T090001Z completed reports=/home/artan/website/cyber-threat-intelligence/reports/latest.html /home/artan/website/cyber-threat-intelligence/reports/soc-dashboard.html
+[2026-12-19T09:39:04Z] run_id=20261219T093904Z started
+OK   BleepingComputer
+OK   The Hacker News
+OK   SecurityWeek
+OK   Dark Reading
+OK   Krebs on Security
+OK   SANS Internet Storm Center
+FAIL Cisco Talos
+OK   Microsoft Security Blog
+OK   Google Cloud Security Blog
+OK   Unit 42
+OK   CrowdStrike
+FAIL Rapid7
+OK   Recorded Future
+OK   Ars Technica
+OK   The Register
+FAIL CISA Advisories
+FAIL Cloudflare Status
+OK   GitHub Status
+FAIL OpenAI Status
+FAIL Zoom Status
+FAIL NIST NVD
+OK   CISA KEV
+20261219T093904Z
+{"run_id": "20261219T093904Z", "items": 1935, "failures": 7}
+/home/artan/website/cyber-threat-intelligence/reports/latest.html
+[2026-12-19T09:39:40Z] run_id=20261219T093904Z completed report=/home/artan/website/cyber-threat-intelligence/reports/latest.html
+[2026-12-19T09:46:17Z] run_id=20261219T094617Z started
+OK   BleepingComputer
+OK   The Hacker News
+OK   SecurityWeek
+OK   Dark Reading
+OK   Krebs on Security
+OK   SANS Internet Storm Center
+FAIL Cisco Talos
+OK   Microsoft Security Blog
+OK   Google Cloud Security Blog
+OK   Unit 42
+OK   CrowdStrike
+FAIL Rapid7
+OK   Recorded Future
+OK   Ars Technica
+OK   The Register
+FAIL CISA Advisories
+FAIL Cloudflare Status
+OK   GitHub Status
+FAIL OpenAI Status
+FAIL Zoom Status
+FAIL NIST NVD
+OK   CISA KEV
+20261219T094617Z
+{"run_id": "20261219T094617Z", "items": 1935, "failures": 7}
+/home/artan/website/cyber-threat-intelligence/reports/latest.html
+[2026-12-19T09:46:52Z] run_id=20261219T094617Z completed report=/home/artan/website/cyber-threat-intelligence/reports/latest.html
+[2026-12-19T09:49:01Z] run_id=20261219T094901Z started
+OK   BleepingComputer
+OK   The Hacker News
+OK   SecurityWeek
+OK   Dark Reading
+OK   Krebs on Security
+OK   SANS Internet Storm Center
+FAIL Cisco Talos
+OK   Microsoft Security Blog
+OK   Google Cloud Security Blog
+OK   Unit 42
+OK   CrowdStrike
+FAIL Rapid7
+OK   Recorded Future
+OK   Ars Technica
+OK   The Register
+FAIL CISA Advisories
+FAIL Cloudflare Status
+OK   GitHub Status
+FAIL OpenAI Status
+FAIL Zoom Status
+FAIL NIST NVD
+OK   CISA KEV
+20261219T094901Z
+{"run_id": "20261219T094901Z", "items": 1935, "failures": 7}
+/home/artan/website/cyber-threat-intelligence/reports/latest.html
+[2026-12-19T09:49:35Z] run_id=20261219T094901Z completed report=/home/artan/website/cyber-threat-intelligence/reports/latest.html
+[2026-12-19T10:00:01Z] run_id=20261219T100001Z started
+OK   BleepingComputer
+OK   The Hacker News
+OK   SecurityWeek
+OK   Dark Reading
+OK   Krebs on Security
+OK   SANS Internet Storm Center
+FAIL Cisco Talos
+OK   Microsoft Security Blog
+OK   Google Cloud Security Blog
+OK   Unit 42
+OK   CrowdStrike
+FAIL Rapid7
+OK   Recorded Future
+OK   Ars Technica
+OK   The Register
+FAIL CISA Advisories
+FAIL Cloudflare Status
+OK   GitHub Status
+FAIL OpenAI Status
+FAIL Zoom Status
+FAIL NIST NVD
+OK   CISA KEV
+20261219T100001Z
+{"run_id": "20261219T100001Z", "items": 1935, "failures": 7}
+/home/artan/website/cyber-threat-intelligence/reports/latest.html
+[2026-12-19T10:01:06Z] run_id=20261219T100001Z completed report=/home/artan/website/cyber-threat-intelligence/reports/latest.html
