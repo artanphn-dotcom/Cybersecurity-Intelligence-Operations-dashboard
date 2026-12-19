@@ -398,3 +398,30 @@ OK   CISA KEV
 {"run_id": "20261219T100001Z", "items": 1935, "failures": 7}
 /home/artan/website/cyber-threat-intelligence/reports/latest.html
 [2026-12-19T10:01:06Z] run_id=20261219T100001Z completed report=/home/artan/website/cyber-threat-intelligence/reports/latest.html
+[2026-12-19T11:00:02Z] run_id=20261219T110002Z started
+OK   BleepingComputer
+OK   The Hacker News
+OK   SecurityWeek
+OK   Dark Reading
+OK   Krebs on Security
+OK   SANS Internet Storm Center
+FAIL Cisco Talos
+OK   Microsoft Security Blog
+OK   Google Cloud Security Blog
+OK   Unit 42
+OK   CrowdStrike
+FAIL Rapid7
+OK   Recorded Future
+OK   Ars Technica
+OK   The Register
+FAIL CISA Advisories
+FAIL Cloudflare Status
+OK   GitHub Status
+FAIL OpenAI Status
+FAIL Zoom Status
+FAIL NIST NVD
+OK   CISA KEV
+20261219T110002Z
+{"run_id": "20261219T110002Z", "items": 1936, "failures": 7}
+/home/artan/website/cyber-threat-intelligence/reports/latest.html
+[2026-12-19T11:00:43Z] run_id=20261219T110002Z completed report=/home/artan/website/cyber-threat-intelligence/reports/latest.html

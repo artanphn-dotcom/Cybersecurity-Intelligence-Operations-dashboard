@@ -41,4 +41,4 @@ fi
 
 "$PYTHON_BIN" "$ROOT_DIR/scripts/process_data.py" --root "$ROOT_DIR" --run-id "$RUN_ID" | tee -a "$LOG_FILE"
 "$PYTHON_BIN" "$ROOT_DIR/scripts/generate_report.py" --root "$ROOT_DIR" --run-id "$RUN_ID" | tee -a "$LOG_FILE"
-log "run_id=$RUN_ID completed report=$ROOT_DIR/reports/latest.html"
+log "run_id=$RUN_ID completed report=$ROOT_DIR/reports/index.html"

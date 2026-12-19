@@ -66,5 +66,5 @@ log "Cron entry installed"
 
 log "Running initial collection"
 run_target "$ROOT_DIR/scripts/main.sh"
-log "Initial report at: $ROOT_DIR/reports/latest.html"
+log "Initial report at: $ROOT_DIR/reports/index.html"
 log "Installation complete"

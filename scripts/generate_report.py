@@ -93,7 +93,7 @@ def main() -> int:
     args = parser.parse_args()
     root = args.root.resolve()
     db_path = root / "data" / "intelligence.db"
-    report_path = root / "reports" / "latest.html"
+    report_path = root / "reports" / "index.html"
     configured_source_count = 0
     try:
         source_config = json.loads((root / "config" / "sources.json").read_text(encoding="utf-8"))

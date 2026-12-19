@@ -49,7 +49,7 @@ The generated HTML report provides a centralized view of collected cybersecurity
 **Report location:**
 
 ```text
-reports/latest.html
+reports/index.html
 ```
 
 Dashboard capabilities include:
@@ -116,7 +116,7 @@ The project uses a straightforward collection and processing pipeline:
                               │
                               ▼
                  ┌──────────────────────────┐
-                 │    reports/latest.html  │
+                 │    reports/index.html  │
                  ├──────────────────────────┤
                  │  Interactive Dashboard   │
                  └──────────────────────────┘
@@ -182,7 +182,7 @@ The installer automatically:
 Once installation is complete, open the dashboard:
 
 ```bash
-xdg-open reports/latest.html
+xdg-open reports/index.html
 ```
 
 ### Manual Cron Configuration
@@ -221,7 +221,7 @@ Retrieves source data without generating a new report.
 ### Open the Latest Report
 
 ```bash
-xdg-open reports/latest.html
+xdg-open reports/index.html
 ```
 
 ## 🔧 Configuration
@@ -275,7 +275,7 @@ cyber-threat-intelligence/
 │       └── status-<run-id>.jsonl
 │
 ├── reports/
-│   └── latest.html
+│   └── index.html
 │
 ├── logs/
 │   ├── execution.log
@@ -299,7 +299,7 @@ cyber-threat-intelligence/
 | `data/intelligence.db` | Normalized historical intelligence records. |
 | `data/raw/<run-id>/` | Raw source responses for auditing and debugging. |
 | `data/status/` | Individual source collection results and failures. |
-| `reports/latest.html` | Latest generated intelligence report. |
+| `reports/index.html` | Latest generated intelligence report. |
 | `logs/execution.log` | Collector execution history. |
 | `logs/cron.log` | Scheduled execution output. |
 
