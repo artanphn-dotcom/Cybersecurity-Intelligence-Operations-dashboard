@@ -1,8 +1,19 @@
 # 🛡️ Cyber Threat Intelligence Dashboard
 
-\<p align="center">   \<strong>A Local-First Cyber Threat Intelligence \&amp; Monitoring Platform\</strong>   \<br />   \<sub>Collect · Correlate · Analyze · Monitor · Report\</sub> \</p>
+<p align="center">
+  <strong>A Local-First Cyber Threat Intelligence &amp; Monitoring Platform</strong>
+  <br>
+  <sub>Collect · Correlate · Analyze · Monitor · Report</sub>
+</p>
 
-\<p align="center">   \<img src="[https://img.shields.io/badge/Platform-Linux-blue?logo=linux&logoColor=white](https://img.shields.io/badge/Platform-Linux-blue?logo=linux\&logoColor=white)" alt="Linux" />   \<img src="[https://img.shields.io/badge/Language-Bash%20%7C%20Python-yellow?logo=python&logoColor=white](https://img.shields.io/badge/Language-Bash%20%7C%20Python-yellow?logo=python\&logoColor=white)" alt="Bash and Python" />   \<img src="[https://img.shields.io/badge/Database-SQLite-003B57?logo=sqlite&logoColor=white](https://img.shields.io/badge/Database-SQLite-003B57?logo=sqlite\&logoColor=white)" alt="SQLite" />   \<img src="[https://img.shields.io/badge/Threat%20Intelligence-NVD%20%7C%20CISA-red](https://img.shields.io/badge/Threat%20Intelligence-NVD%20%7C%20CISA-red)" alt="Threat Intelligence" />   \<img src="[https://img.shields.io/badge/Mode-Defensive%20Monitoring-success](https://img.shields.io/badge/Mode-Defensive%20Monitoring-success)" alt="Defensive Monitoring" />   \<img src="[https://img.shields.io/badge/License-See%20Repository-lightgrey](https://img.shields.io/badge/License-See%20Repository-lightgrey)" alt="License" /> \</p>
+<p align="center">
+  <img src="https://img.shields.io/badge/Platform-Linux-blue?logo=linux&logoColor=white" alt="Linux">
+  <img src="https://img.shields.io/badge/Language-Bash%20%7C%20Python-yellow?logo=python&logoColor=white" alt="Bash and Python">
+  <img src="https://img.shields.io/badge/Database-SQLite-003B57?logo=sqlite&logoColor=white" alt="SQLite">
+  <img src="https://img.shields.io/badge/Threat%20Intelligence-NVD%20%7C%20CISA-red" alt="Threat Intelligence">
+  <img src="https://img.shields.io/badge/Mode-Defensive%20Monitoring-success" alt="Defensive Monitoring">
+  <img src="https://img.shields.io/badge/License-See%20Repository-lightgrey" alt="License">
+</p>
 
 ---
 
@@ -18,18 +29,18 @@ The collector runs automatically every hour, providing an up-to-date overview of
 
 ## ✨ Key Features
 
-| Feature                           | Description                                                                        |
-| --------------------------------- | ---------------------------------------------------------------------------------- |
-| 🔎 Threat Intelligence Collection | Collects NVD CVEs, CISA KEV entries and configured cybersecurity RSS/Atom feeds.   |
-| 🔗 Vulnerability Correlation      | Correlates NIST CVE records with the CISA Known Exploited Vulnerabilities catalog. |
-| 🗄️ Historical Storage            | Normalizes and stores intelligence in a local SQLite database.                     |
-| ⏱️ Automated Collection           | Runs hourly through a scheduled cron job.                                          |
-| 📊 Interactive HTML Reports       | Generates a self-contained dashboard with search, filters and expandable stories.  |
-| 🕒 Time-Based Reporting           | Displays intelligence from the last 24 hours while retaining historical records.   |
-| 🛡️ Secure HTML Generation        | Escapes external content before rendering it in reports to reduce XSS risk.        |
-| 🔄 Fault-Tolerant Collection      | Handles individual source failures without stopping the entire collection process. |
-| 📝 Execution Logging              | Records collection activity, source failures and execution details.                |
-| 🔐 Defensive by Design            | Does not execute, download or store exploit code.                                  |
+| Feature | Description |
+|---|---|
+| 🔎 Threat Intelligence Collection | Collects NVD CVEs, CISA KEV entries and configured cybersecurity RSS/Atom feeds. |
+| 🔗 Vulnerability Correlation | Correlates NIST CVE records with the CISA Known Exploited Vulnerabilities catalog. |
+| 🗄️ Historical Storage | Normalizes and stores intelligence in a local SQLite database. |
+| ⏱️ Automated Collection | Runs hourly through a scheduled cron job. |
+| 📊 Interactive HTML Reports | Generates a self-contained dashboard with search, filters and expandable stories. |
+| 🕒 Time-Based Reporting | Displays intelligence from the last 24 hours while retaining historical records. |
+| 🛡️ Secure HTML Generation | Escapes external content before rendering it in reports to reduce XSS risk. |
+| 🔄 Fault-Tolerant Collection | Handles individual source failures without stopping the entire collection process. |
+| 📝 Execution Logging | Records collection activity, source failures and execution details. |
+| 🔐 Defensive by Design | Does not execute, download or store exploit code. |
 
 ## 🖥️ Dashboard
 
@@ -113,16 +124,16 @@ The project uses a straightforward collection and processing pipeline:
 
 ### Technology Stack
 
-| Component        | Technology               |
-| ---------------- | ------------------------ |
-| Operating System | Linux                    |
-| Automation       | Bash                     |
-| Data Processing  | Python                   |
-| HTTP Requests    | curl                     |
-| Database         | SQLite                   |
-| Feed Parsing     | defusedxml               |
-| Scheduling       | cron                     |
-| Reporting        | HTML, CSS and JavaScript |
+| Component | Technology |
+|---|---|
+| Operating System | Linux |
+| Automation | Bash |
+| Data Processing | Python |
+| HTTP Requests | curl |
+| Database | SQLite |
+| Feed Parsing | defusedxml |
+| Scheduling | cron |
+| Reporting | HTML, CSS and JavaScript |
 
 ## ⚙️ Requirements
 
@@ -283,14 +294,14 @@ cyber-threat-intelligence/
 
 ### Data Retention
 
-| Location               | Purpose                                            |
-| ---------------------- | -------------------------------------------------- |
-| `data/intelligence.db` | Normalized historical intelligence records.        |
-| `data/raw/<run-id>/`   | Raw source responses for auditing and debugging.   |
-| `data/status/`         | Individual source collection results and failures. |
-| `reports/latest.html`  | Latest generated intelligence report.              |
-| `logs/execution.log`   | Collector execution history.                       |
-| `logs/cron.log`        | Scheduled execution output.                        |
+| Location | Purpose |
+|---|---|
+| `data/intelligence.db` | Normalized historical intelligence records. |
+| `data/raw/<run-id>/` | Raw source responses for auditing and debugging. |
+| `data/status/` | Individual source collection results and failures. |
+| `reports/latest.html` | Latest generated intelligence report. |
+| `logs/execution.log` | Collector execution history. |
+| `logs/cron.log` | Scheduled execution output. |
 
 **Reporting window:** The report displays the last 24 hours of intelligence, but historical SQLite records are retained independently of the reporting window.
 
@@ -300,23 +311,23 @@ Raw source data can grow over time. Apply an appropriate retention policy outsid
 
 Security and reliability are core design considerations.
 
-| Security Measure       | Implementation                                                            |
-| ---------------------- | ------------------------------------------------------------------------- |
-| Input Handling         | External content is treated as untrusted data.                            |
-| XSS Mitigation         | External content is HTML-escaped before report generation.                |
-| XML Security           | RSS and Atom feeds are parsed using `defusedxml`.                         |
-| Network Protection     | HTTP requests use configurable timeouts.                                  |
-| Retry Mechanism        | Exponential backoff helps handle temporary endpoint failures.             |
-| Concurrency Protection | `flock` and a lock file prevent overlapping collection runs.              |
-| Source Isolation       | Individual feed failures do not interrupt the entire collection pipeline. |
-| Data Handling          | The collector does not execute, download or store exploit code.           |
-| External Links         | Report links use `noopener` protection.                                   |
-| Time Consistency       | Collection timestamps are maintained in UTC.                              |
+| Security Measure | Implementation |
+|---|---|
+| Input Handling | External content is treated as untrusted data. |
+| XSS Mitigation | External content is HTML-escaped before report generation. |
+| XML Security | RSS and Atom feeds are parsed using `defusedxml`. |
+| Network Protection | HTTP requests use configurable timeouts. |
+| Retry Mechanism | Exponential backoff helps handle temporary endpoint failures. |
+| Concurrency Protection | `flock` and a lock file prevent overlapping collection runs. |
+| Source Isolation | Individual feed failures do not interrupt the entire collection pipeline. |
+| Data Handling | The collector does not execute, download or store exploit code. |
+| External Links | Report links use `noopener` protection. |
+| Time Consistency | Collection timestamps are maintained in UTC. |
 
 ## 🧰 Troubleshooting
 
-\<details>
-\<summary>\<strong>⚠️ A source is unavailable\</strong>\</summary>
+<details>
+<summary><strong>⚠️ A source is unavailable</strong></summary>
 
 Check the execution log:
 
@@ -332,10 +343,10 @@ ls -lh data/status/
 
 Test the public endpoint using a browser or `curl`. If the feed has permanently moved, disable or replace it in `config/sources.json`.
 
-\</details>
+</details>
 
-\<details>
-\<summary>\<strong>🚦 NVD rate limiting\</strong>\</summary>
+<details>
+<summary><strong>🚦 NVD rate limiting</strong></summary>
 
 The collector already implements timeouts and exponential retries.
 
@@ -347,10 +358,10 @@ If NVD returns rate-limit errors:
 
 Never store API keys in `sources.json` or shell history.
 
-\</details>
+</details>
 
-\<details>
-\<summary>\<strong>⏰ Cron does not run\</strong>\</summary>
+<details>
+<summary><strong>⏰ Cron does not run</strong></summary>
 
 Check the configured cron entries:
 
@@ -372,10 +383,10 @@ Run the collector manually first:
 ./scripts/main.sh
 ```
 
-\</details>
+</details>
 
-\<details>
-\<summary>\<strong>🐍 Python XML parsing error\</strong>\</summary>
+<details>
+<summary><strong>🐍 Python XML parsing error</strong></summary>
 
 The collector intentionally requires `defusedxml` for secure XML parsing.
 
@@ -387,7 +398,7 @@ python3 -m pip install --user -r requirements.txt
 
 Alternatively, use your Linux distribution's package manager.
 
-\</details>
+</details>
 
 ## 🧪 Testing & Validation
 
@@ -482,8 +493,8 @@ Cybersecurity Intelligence · Defensive Security · Automation
 
 ---
 
-\<p align="center">
-&#x20; \<strong>🛡️ Stay Informed. Stay Secure.\</strong>
-&#x20; \<br />
-&#x20; \<sub>Cyber Threat Intelligence Dashboard\</sub>
-\</p>
+<p align="center">
+  <strong>🛡️ Stay Informed. Stay Secure.</strong>
+  <br>
+  <sub>Cyber Threat Intelligence Dashboard</sub>
+</p>
