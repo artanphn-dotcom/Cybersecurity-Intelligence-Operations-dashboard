@@ -49,10 +49,19 @@ def threat_explanation(row: sqlite3.Row) -> str:
 
 
 def normalized_stories(rows: list[sqlite3.Row]) -> list[sqlite3.Row]:
+    """One source of truth: collapse duplicate stories across feeds.
+
+    CVE/KEV rows keep their stable identifier; news rows dedupe on
+    normalized title so the same story reported by two publishers
+    appears once (first/earliest trusted source wins).
+    """
     seen: set[str] = set()
     result: list[sqlite3.Row] = []
     for row in rows:
-        key = f"cve:{row['cve_id']}" if row['cve_id'] else f"story:{' '.join(''.join(ch.lower() if ch.isalnum() else ' ' for ch in row['title']).split())}"
+        if row['kind'] in ('cve', 'kev') and row['cve_id']:
+            key = f"cve:{row['cve_id']}"
+        else:
+            key = "story:" + " ".join(''.join(ch.lower() if ch.isalnum() else ' ' for ch in row['title']).split())
         if key in seen:
             continue
         seen.add(key)
@@ -301,10 +310,14 @@ a {{ color:var(--blue); text-decoration:none }} a:hover {{ color:var(--blue-stro
 .metric-pill span {{ display:block; font: .68rem var(--body); color:var(--muted); text-transform:uppercase; letter-spacing:.08em }}
 .metric-pill strong {{ display:block; margin-top:4px; font: .95rem var(--display); letter-spacing:-.03em }}
 .summary-grid {{ display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; margin-top:24px }}
-.stat-card {{ background:var(--surface); border:1px solid var(--line); border-top:4px solid var(--blue); border-radius:14px; box-shadow:var(--shadow); padding:16px; min-height:104px }}
+.stat-card {{ background:var(--surface); border:1px solid var(--line); border-top:4px solid var(--blue); border-radius:14px; box-shadow:var(--shadow); padding:16px; min-height:104px; text-align:left; cursor:pointer; width:100%; font:inherit; color:inherit; transition:transform .12s ease, border-color .12s ease }}
+.stat-card:hover {{ transform:translateY(-2px); border-color:var(--blue) }}
+.stat-card:focus-visible {{ outline:2px solid var(--blue); outline-offset:2px }}
+.stat-card[aria-pressed="true"] {{ border-color:var(--blue); box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 25%,transparent) }}
 .stat-card.critical {{ border-top-color:var(--critical) }} .stat-card.high {{ border-top-color:var(--high) }} .stat-card.medium {{ border-top-color:var(--medium) }} .stat-card.info {{ border-top-color:var(--info) }}
 .stat-card .label {{ display:block; color:var(--muted); font: .68rem var(--body); text-transform:uppercase; letter-spacing:.08em }}
 .stat-card .value {{ display:block; margin-top:8px; font: clamp(1.8rem,2vw,2.2rem)/1 var(--display); letter-spacing:-.06em }}
+.filter-note {{ margin:12px 0 0; color:var(--muted); font-size:.78rem }} .filter-note strong {{ color:var(--blue) }}
 .panel {{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); margin-top:20px; padding:20px }}
 .panel h2 {{ margin:0 0 12px; font:700 clamp(1.1rem,1.8vw,1.5rem) var(--display); letter-spacing:-.03em }}
 .intel-layout {{ display:grid; grid-template-columns:minmax(0,1.3fr) minmax(260px,.7fr); gap:22px }}
@@ -372,19 +385,20 @@ tr:last-child td {{ border-bottom:none }}
     <div class="hero-grid">
       <div class="hero-copy"><h1>Cybersecurity Intelligence Brief</h1><p>Action-oriented monitoring of critical security developments, operational incidents, advisories, and trusted industry reporting across configured feeds.</p></div>
       <div class="hero-metrics">
-        <div class="metric-pill"><span>Generated</span><strong>{esc(generated.strftime('%Y-%m-%d %H:%M UTC'))}</strong></div>
+        <div class="metric-pill"><span>Generated (UTC)</span><strong>{esc(generated.strftime('%Y-%m-%d %H:%M UTC'))}</strong><small id="generatedLocal" data-utc="{esc(generated.isoformat().replace('+00:00', 'Z'))}">Local time loading…</small></div>
         <div class="metric-pill"><span>Sources</span><strong>{total_sources}</strong></div>
         <div class="metric-pill"><span>Active in report</span><strong>{summary['total']}</strong></div>
         <div class="metric-pill"><span>Source status</span><strong>{esc('OK' if not failed_sources else f'{failed_sources} failed')}</strong></div>
       </div>
     </div>
-    <div class="summary-grid" aria-label="Executive summary metrics">
-      <div class="stat-card"><span class="label">Total stories</span><strong class="value">{summary['total']}</strong></div>
-      <div class="stat-card critical"><span class="label">Critical</span><strong class="value">{summary['critical']}</strong></div>
-      <div class="stat-card high"><span class="label">High</span><strong class="value">{summary['high']}</strong></div>
-      <div class="stat-card medium"><span class="label">Medium</span><strong class="value">{summary['medium']}</strong></div>
-      <div class="stat-card info"><span class="label">Informational</span><strong class="value">{summary['info']}</strong></div>
+    <div class="summary-grid" aria-label="Executive summary metrics — click a card to filter the feed">
+      <button type="button" class="stat-card" data-filter="all" aria-pressed="true"><span class="label">Total stories</span><strong class="value">{summary['total']}</strong></button>
+      <button type="button" class="stat-card critical" data-filter="CRITICAL" aria-pressed="false"><span class="label">Critical</span><strong class="value">{summary['critical']}</strong></button>
+      <button type="button" class="stat-card high" data-filter="HIGH" aria-pressed="false"><span class="label">High</span><strong class="value">{summary['high']}</strong></button>
+      <button type="button" class="stat-card medium" data-filter="MEDIUM" aria-pressed="false"><span class="label">Medium</span><strong class="value">{summary['medium']}</strong></button>
+      <button type="button" class="stat-card info" data-filter="INFORMATIONAL" aria-pressed="false"><span class="label">Informational</span><strong class="value">{summary['info']}</strong></button>
     </div>
+    <p class="filter-note" id="filterNote" hidden>Showing <strong></strong> matching stories — click the card again to clear.</p>
   </section>
   <section class="panel" id="intelligence"><div class="intel-layout">
     <div><p class="overline">Threat overview</p><h2>Priority developments</h2><div class="priority-list">{priority_cards}</div></div>
@@ -421,6 +435,8 @@ tr:last-child td {{ border-bottom:none }}
 <script>
 const FEED = {feed_items_json};
 const root = document.documentElement;
+const localStamp = document.getElementById('generatedLocal');
+if (localStamp) {{ try {{ localStamp.textContent = `Local: ${{new Intl.DateTimeFormat(undefined, {{dateStyle:'medium', timeStyle:'short'}}).format(new Date(localStamp.dataset.utc))}}`; }} catch {{ localStamp.textContent = 'Local time unavailable'; }} }}
 const toggle = document.querySelector('[data-theme-toggle]');
 const applyTheme = t => {{ root.setAttribute('data-theme', t); toggle.textContent = t === 'dark' ? 'Light mode' : 'Dark mode'; }};
 applyTheme(localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
@@ -440,7 +456,12 @@ const applyFilters = () => {{
   ordered.forEach(c => grid.appendChild(c));
   rc.textContent = `${{vis.length}} item${{vis.length === 1 ? '' : 's'}} shown`;
 }};
-si.addEventListener('input', applyFilters); sf.addEventListener('change', applyFilters); cf.addEventListener('change', applyFilters); ss.addEventListener('change', applyFilters);
+si.addEventListener('input', applyFilters); sf.addEventListener('change', () => {{ refreshStatCards(); applyFilters(); }}); cf.addEventListener('change', applyFilters); ss.addEventListener('change', applyFilters);
+const statCards = Array.from(document.querySelectorAll('.stat-card'));
+const filterNote = document.getElementById('filterNote');
+function refreshStatCards() {{ statCards.forEach(card => {{ const on = (card.dataset.filter === 'all' && !sf.value) || card.dataset.filter === sf.value; card.setAttribute('aria-pressed', String(on)); }}); }}
+statCards.forEach(card => card.addEventListener('click', () => {{ const val = card.dataset.filter === 'all' ? '' : card.dataset.filter; sf.value = val; refreshStatCards(); applyFilters(); const n = document.querySelectorAll('.news-card:not([hidden])').length; if (val) {{ filterNote.hidden = false; filterNote.querySelector('strong').textContent = n + ' ' + val.toLowerCase(); }} else {{ filterNote.hidden = true; }} }}));
+refreshStatCards();
 const storage = {{
   get(key, fallback) {{ try {{ return JSON.parse(localStorage.getItem(key)) ?? fallback; }} catch {{ return fallback; }} }},
   set(key, value) {{ try {{ localStorage.setItem(key, JSON.stringify(value)); }} catch {{}} }}
