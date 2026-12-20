@@ -32,6 +32,31 @@ if ! "$PYTHON_BIN" -c 'import defusedxml' >/dev/null 2>&1; then
   exit 1
 fi
 
+# --- Data retention: keep raw folders and status files from the last 2 days ---
+RETENTION_CUTOFF="$(date -u -d '2 days ago' +%Y%m%dT%H%M%SZ 2>/dev/null || date -u -v-2d +%Y%m%dT%H%M%SZ)"
+pruned=0
+for old in "$ROOT_DIR/data/raw"/[0-9]*; do
+  [[ -d "$old" ]] || continue
+  base="$(basename "$old")"
+  # Compare lexicographically: run IDs are YYYYMMDDTHHMMSSZ and sort in time order.
+  if [[ "$base" < "$RETENTION_CUTOFF" ]]; then
+    rm -rf -- "$old"
+    pruned=$((pruned + 1))
+  fi
+done
+pruned_status=0
+for old in "$ROOT_DIR/data/status"/status-*.jsonl "$ROOT_DIR/data/status"/collection-*.env; do
+  [[ -e "$old" ]] || continue
+  base="$(basename "$old")"
+  # Strip the prefix to get the run ID, then compare.
+  run_id_part="${base#status-}"; run_id_part="${run_id_part#collection-}"; run_id_part="${run_id_part%.jsonl}"; run_id_part="${run_id_part%.env}"
+  if [[ "$run_id_part" < "$RETENTION_CUTOFF" ]]; then
+    rm -f -- "$old"
+    pruned_status=$((pruned_status + 1))
+  fi
+done
+log "retention: cutoff=$RETENTION_CUTOFF pruned $pruned raw folder(s), $pruned_status status file(s)"
+
 COLLECT_OUTPUT="$("$ROOT_DIR/scripts/collect_sources.sh" "$RUN_ID" 2>&1 | tee -a "$LOG_FILE")"
 RUN_ID_COUNT="$(printf '%s\n' "$COLLECT_OUTPUT" | grep -cF "$RUN_ID" || true)"
 if [[ "${RUN_ID_COUNT:-0}" -lt 1 ]]; then

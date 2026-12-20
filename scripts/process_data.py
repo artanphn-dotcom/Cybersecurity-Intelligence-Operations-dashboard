@@ -221,8 +221,26 @@ def db_connect(path: Path) -> sqlite3.Connection:
       run_id TEXT PRIMARY KEY, started_at TEXT, completed_at TEXT, item_count INTEGER,
       cve_count INTEGER, incident_count INTEGER, source_failures INTEGER, report_path TEXT
     );
+    CREATE TABLE IF NOT EXISTS source_state (
+      source_id TEXT PRIMARY KEY,
+      last_success TEXT,
+      note TEXT
+    );
     """)
     return conn
+
+
+def get_source_state(conn: sqlite3.Connection, source_id: str) -> str:
+    row = conn.execute("SELECT last_success FROM source_state WHERE source_id = ?", (source_id,)).fetchone()
+    return row["last_success"] if row else ""
+
+
+def set_source_state(conn: sqlite3.Connection, source_id: str, timestamp: str, note: str = "") -> None:
+    conn.execute(
+        "INSERT INTO source_state (source_id, last_success, note) VALUES (?, ?, ?) "
+        "ON CONFLICT(source_id) DO UPDATE SET last_success = excluded.last_success, note = excluded.note",
+        (source_id, timestamp, note),
+    )
 
 
 def _column_exists(conn: sqlite3.Connection, name: str) -> bool:
@@ -426,6 +444,12 @@ def main() -> int:
                 item["tags"] = json.dumps(sorted(set(json.loads(item["tags"]) + ["kev", "exploited"])))
     for item in collected:
         upsert(conn, item)
+    # Track NVD source health in source_state so the collector can use incremental windows.
+    nvd_file = run_dir / "nvd.data"
+    if nvd_file.exists():
+        set_source_state(conn, "nvd", iso(now_utc()), "last fetch succeeded")
+    else:
+        set_source_state(conn, "nvd", get_source_state(conn, "nvd"), "last fetch failed")
     failures = sum(1 for row in read_status(root / "data" / "status" / f"status-{args.run_id}.jsonl") if row.get("status") != "ok")
     conn.execute("INSERT OR REPLACE INTO runs VALUES (?, ?, ?, ?, ?, ?, ?, ?)", (args.run_id, iso(now_utc()), iso(now_utc()), len(collected), sum(i["kind"] == "cve" for i in collected), sum(i["kind"] == "incident" for i in collected), failures, ""))
     # Prune run metadata older than 14 days; item history is kept indefinitely.

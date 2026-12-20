@@ -6,6 +6,7 @@ CONFIG="$ROOT_DIR/config/sources.json"
 RAW_DIR="$ROOT_DIR/data/raw"
 STATUS_DIR="$ROOT_DIR/data/status"
 FETCH="$ROOT_DIR/scripts/fetch.sh"
+PYTHON_BIN="${PYTHON_BIN:-python3}"
 RUN_ID="${1:-$(date -u +%Y%m%dT%H%M%SZ)}"
 RUN_DIR="$RAW_DIR/$RUN_ID"
 mkdir -p "$RUN_DIR" "$STATUS_DIR"
@@ -27,20 +28,29 @@ PY
 }
 
 collect_one() {
-  local id="$1" name="$2" type="$3" url="$4" timeout="$5" retries="$6"
+  local id="$1" name="$2" type="$3" url="$4" timeout="$5" retries="$6" last_success="${7:-}"
   local safe_id file
   safe_id="$(printf '%s' "$id" | tr -c 'A-Za-z0-9._-' '_')"
   file="$RUN_DIR/$safe_id.data"
-  # NVD API: restrict to the last 24 hours so we don't page through 450k CVEs.
+  # NVD API: use the last-successful timestamp for an incremental window to avoid
+  # re-pulling the same day and hitting NVD rate limits. On first run or if no
+  # prior success is recorded, fall back to a full 24-hour window.
   # NVD expects ISO8601 with an explicit UTC offset (+00:00); colons are
   # percent-encoded (%3A) so curl does not parse them as a proxy port.
+  # resultsPerPage is capped at 200: NVD rate-limits requests that ask for very
+  # large result sets, and 24h windows rarely return more than a few hundred CVEs.
+  # cnaID was removed: the NVD API rejects it (404).
   if [[ "$type" == "nvd" ]]; then
     local start end
-    start="$(date -u -d '24 hours ago' +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -v-24H +%Y-%m-%dT%H:%M:%SZ)"
+    if [[ -n "$last_success" ]]; then
+      start="$last_success"
+    else
+      start="$(date -u -d '24 hours ago' +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -v-24H +%Y-%m-%dT%H:%M:%SZ)"
+    fi
     end="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
     start="$(printf '%s' "$start" | sed 's/:/%3A/g')"
     end="$(printf '%s' "$end" | sed 's/:/%3A/g')"
-    url="${url}?pubStartDate=${start}&pubEndDate=${end}&resultsPerPage=2000&cnaID=false"
+    url="${url}?pubStartDate=${start}&pubEndDate=${end}&resultsPerPage=200"
   fi
   if "$FETCH" "$url" "$file" "$timeout" "$retries"; then
     record_status "$id" "$name" "ok" "" "$file"
@@ -75,7 +85,21 @@ PY
 
 while IFS=$'\t' read -r id name type url timeout retries; do
   [[ -n "$id" ]] || continue
-  collect_one "$id" "$name" "$type" "$url" "$timeout" "$retries" || true
+  # For NVD, pass the last successful fetch time so the collector uses an incremental window.
+  last_success=""
+  if [[ "$type" == "nvd" ]]; then
+    last_success="$("$PYTHON_BIN" -c "
+import sqlite3, sys
+try:
+    conn = sqlite3.connect('$ROOT_DIR/data/intelligence.db')
+    conn.row_factory = sqlite3.Row
+    row = conn.execute('SELECT last_success FROM source_state WHERE source_id = ?', ('nvd',)).fetchone()
+    print(row['last_success'] if row and row['last_success'] else '')
+except Exception:
+    print('')
+" 2>/dev/null || true)"
+  fi
+  collect_one "$id" "$name" "$type" "$url" "$timeout" "$retries" "$last_success" || true
 done < <(emit_source_rows)
 printf 'finished_at=%s\n' "$(date -u +%FT%TZ)" >> "$STATUS_DIR/collection-$RUN_ID.env"
 printf '%s\n' "$RUN_ID"
