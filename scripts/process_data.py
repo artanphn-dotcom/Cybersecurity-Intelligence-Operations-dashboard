@@ -218,7 +218,6 @@ def db_connect(path: Path) -> sqlite3.Connection:
     );
     CREATE INDEX IF NOT EXISTS idx_items_kind_published ON items(kind, published_at);
     CREATE INDEX IF NOT EXISTS idx_items_cve ON items(cve_id);
-    CREATE INDEX IF NOT EXISTS idx_items_dedupe_key ON items(dedupe_key);
     CREATE TABLE IF NOT EXISTS runs (
       run_id TEXT PRIMARY KEY, started_at TEXT, completed_at TEXT, item_count INTEGER,
       cve_count INTEGER, incident_count INTEGER, source_failures INTEGER, report_path TEXT
@@ -262,15 +261,17 @@ def record_source_state(conn: sqlite3.Connection, source_id: str, source_name: s
     )
 
 
-def _column_exists(conn: sqlite3.Connection, name: str) -> bool:
-    return conn.execute("SELECT 1 FROM pragma_table_info('items') WHERE name = ?", (name,)).fetchone() is not None
+def _column_exists(conn: sqlite3.Connection, table: str, name: str) -> bool:
+    return conn.execute("SELECT 1 FROM pragma_table_info(?) WHERE name = ?", (table, name)).fetchone() is not None
 
 
 def upsert(conn: sqlite3.Connection, item: dict[str, Any]) -> None:
     existing = conn.execute("SELECT first_seen FROM items WHERE id = ?", (item["id"],)).fetchone()
     first_seen = existing["first_seen"] if existing else item["first_seen"]
     item["first_seen"] = first_seen
-    columns = [c for c in item if _column_exists(conn, c)]
+    columns = [c for c in item if _column_exists(conn, "items", c)]
+    if not columns:
+        return # Should not happen, but skip if no valid columns to insert/update.
     placeholders = ",".join("?" for _ in columns)
     updates = ",".join(f"{col}=excluded.{col}" for col in columns if col not in {"id", "first_seen"})
     conn.execute(f"INSERT INTO items ({','.join(columns)}) VALUES ({placeholders}) ON CONFLICT(id) DO UPDATE SET {updates}", [item[col] for col in columns])
@@ -432,8 +433,13 @@ def main() -> int:
     run_dir = root / "data" / "raw" / args.run_id
     conn = db_connect(root / "data" / "intelligence.db")
     # Backfill the category column on databases created before it was added.
-    conn.execute("ALTER TABLE items ADD COLUMN category TEXT NOT NULL DEFAULT 'General IT'") if not _column_exists(conn, "category") else None
-    conn.execute("ALTER TABLE items ADD COLUMN dedupe_key TEXT NOT NULL DEFAULT ''") if not _column_exists(conn, "dedupe_key") else None
+    conn.execute("ALTER TABLE items ADD COLUMN category TEXT NOT NULL DEFAULT 'General IT'") if not _column_exists(conn, "items", "category") else None
+    conn.execute("ALTER TABLE items ADD COLUMN dedupe_key TEXT NOT NULL DEFAULT ''") if not _column_exists(conn, "items", "dedupe_key") else None
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_items_dedupe_key ON items(dedupe_key)")
+    # Backfill source_state table with new columns on databases created before it was expanded.
+    conn.execute("ALTER TABLE source_state ADD COLUMN source_name TEXT NOT NULL DEFAULT ''") if not _column_exists(conn, "source_state", "source_name") else None
+    conn.execute("ALTER TABLE source_state ADD COLUMN last_failure TEXT") if not _column_exists(conn, "source_state", "last_failure") else None
+    conn.execute("ALTER TABLE source_state ADD COLUMN consecutive_failures INTEGER NOT NULL DEFAULT 0") if not _column_exists(conn, "source_state", "consecutive_failures") else None
     # Backfill dedupe_key on rows created before the column existed so the
     # report generator can trust the DB as the single source of truth.
     stale = conn.execute("SELECT id, kind, cve_id, title FROM items WHERE dedupe_key = ''").fetchall()
