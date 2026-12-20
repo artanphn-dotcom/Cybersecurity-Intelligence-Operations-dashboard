@@ -268,23 +268,23 @@ def main() -> int:
 <meta name="description" content="Personal cybersecurity intelligence dashboard with deduplicated stories, vulnerability intelligence, relevance labels, bookmarks, checklist, filters, and exports.">
 <style>
 :root {{
-  /* Design plan: a professional ops console with a blue-teal identity, severity-coded accents, and dense readable evidence panels. */
-  --bg:#f3f6fb; --bg-alt:#eaf1f7; --surface:#ffffff; --surface-strong:#f7f9fc; --surface-soft:#edf3f8; --line:#d9e3ee; --line-strong:#c2cfde;
-  --text:#122033; --muted:#5d6f82; --blue:#1d5bbf; --blue-strong:#114097; --navy:#0b1d38;
-  --critical:#c63b3b; --high:#d86d2c; --medium:#c69a1b; --low:#3a8f8a; --info:#1f6baa; --good:#3a9d6e;
-  --shadow:0 14px 32px rgba(11,29,56,.08); --radius:16px;
+  /* Professional ops dashboard with refined spacing, modern cards, and strong hierarchy */
+  --bg:#f8fafc; --bg-alt:#f1f5f9; --surface:#ffffff; --surface-strong:#f8fafc; --surface-soft:#f1f5f9; --line:#e2e8f0; --line-strong:#cbd5e1;
+  --text:#0f172a; --muted:#64748b; --blue:#0066cc; --blue-strong:#0052a3; --navy:#001a4d;
+  --critical:#dc2626; --high:#ea580c; --medium:#d97706; --low:#059669; --info:#0066cc; --good:#16a34a;
+  --shadow:0 1px 3px rgba(0,0,0,.12), 0 4px 6px rgba(0,0,0,.05); --shadow-md:0 4px 12px rgba(0,0,0,.08), 0 8px 16px rgba(0,0,0,.04); --radius:12px;
   --display:'Space Grotesk',ui-sans-serif,system-ui,sans-serif; --body:'Inter',ui-sans-serif,system-ui,sans-serif; --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,monospace;
 }}
 @media (prefers-color-scheme:dark) {{ :root:not([data-theme="light"]) {{
-  --bg:#071521; --bg-alt:#0c1d2b; --surface:#102335; --surface-strong:#0d1d2d; --surface-soft:#132a3b; --line:#1d3448; --line-strong:#2b455d;
-  --text:#edf5ff; --muted:#9eb3c8; --blue:#66a3ff; --blue-strong:#8cc0ff; --navy:#0c1d2d;
-  --critical:#ff5e6c; --high:#ff9f43; --medium:#e5c454; --low:#52d6e8; --info:#66a3ff; --good:#61d39b;
-  --shadow:0 16px 36px rgba(0,0,0,.35); color-scheme:dark; }} }}
+  --bg:#0f172a; --bg-alt:#111827; --surface:#1e293b; --surface-strong:#0f172a; --surface-soft:#1e293b; --line:#334155; --line-strong:#475569;
+  --text:#f1f5f9; --muted:#94a3b8; --blue:#3b82f6; --blue-strong:#60a5fa; --navy:#0f172a;
+  --critical:#ef4444; --high:#f97316; --medium:#eab308; --low:#10b981; --info:#3b82f6; --good:#22c55e;
+  --shadow:0 1px 3px rgba(0,0,0,.3), 0 4px 6px rgba(0,0,0,.2); color-scheme:dark; }} }}
 :root[data-theme="dark"] {{
-  --bg:#071521; --bg-alt:#0c1d2b; --surface:#102335; --surface-strong:#0d1d2d; --surface-soft:#132a3b; --line:#1d3448; --line-strong:#2b455d;
-  --text:#edf5ff; --muted:#9eb3c8; --blue:#66a3ff; --blue-strong:#8cc0ff; --navy:#0c1d2d;
-  --critical:#ff5e6c; --high:#ff9f43; --medium:#e5c454; --low:#52d6e8; --info:#66a3ff; --good:#61d39b;
-  --shadow:0 16px 36px rgba(0,0,0,.35); color-scheme:dark; }}
+  --bg:#0f172a; --bg-alt:#111827; --surface:#1e293b; --surface-strong:#0f172a; --surface-soft:#1e293b; --line:#334155; --line-strong:#475569;
+  --text:#f1f5f9; --muted:#94a3b8; --blue:#3b82f6; --blue-strong:#60a5fa; --navy:#0f172a;
+  --critical:#ef4444; --high:#f97316; --medium:#eab308; --low:#10b981; --info:#3b82f6; --good:#22c55e;
+  --shadow:0 1px 3px rgba(0,0,0,.3), 0 4px 6px rgba(0,0,0,.2); }}
 * {{ box-sizing:border-box }} html {{ scroll-behavior:smooth }}
 body {{ margin:0; background:linear-gradient(180deg,var(--bg-alt) 0%,var(--bg) 200px); color:var(--text); font-family:var(--body); line-height:1.55; min-height:100% }}
 a {{ color:var(--blue); text-decoration:none }} a:hover {{ color:var(--blue-strong) }} button,input,select {{ font:inherit }} [hidden] {{ display:none!important }}
