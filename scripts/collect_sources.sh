@@ -62,6 +62,9 @@ collect_one() {
 }
 
 emit_source_rows() {
+  # Parse config/sources.json to emit rows of [source_id, source_name, type, url, timeout, retries].
+  # Prefers jq for speed (available on most Linux systems); falls back to Python if jq is missing.
+  # This ensures the collector is portable across systems without jq pre-installed.
   if command -v jq >/dev/null 2>&1; then
     jq -r '(.rss // [])[] | select(.enabled == true) | [(.name | ascii_downcase | gsub("[^a-z0-9]+"; "_")), .name, .type, .url, (.timeout // 30), (.retries // 3)] | @tsv' "$CONFIG"
     jq -r 'to_entries[] | select(.key != "rss" and .value.enabled == true) | [.key, .value.name, .value.type, .value.url, (.value.timeout // 30), (.value.retries // 3)] | @tsv' "$CONFIG"

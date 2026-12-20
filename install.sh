@@ -11,7 +11,7 @@ run_target() { "${AS_TARGET[@]}" "$@"; }
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*"; }
 trap 'log "install failed at line $LINENO (exit $?)"' ERR
 
-mkdir -p "$ROOT_DIR"/{config,scripts,data,reports,templates,logs,examples}
+mkdir -p "$ROOT_DIR"/{config,scripts,data,reports,logs}
 chmod 755 "$ROOT_DIR/scripts"/*.sh "$ROOT_DIR/install.sh"
 chmod 644 "$ROOT_DIR/scripts"/*.py "$ROOT_DIR/config/sources.json"
 chmod 700 "$ROOT_DIR/data/raw" "$ROOT_DIR/data/status" "$ROOT_DIR/logs"
