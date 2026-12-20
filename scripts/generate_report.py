@@ -49,19 +49,22 @@ def threat_explanation(row: sqlite3.Row) -> str:
 
 
 def normalized_stories(rows: list[sqlite3.Row]) -> list[sqlite3.Row]:
-    """One source of truth: collapse duplicate stories across feeds.
+    """Collapse duplicate stories using the stable dedupe_key stored in the DB.
 
-    CVE/KEV rows keep their stable identifier; news rows dedupe on
-    normalized title so the same story reported by two publishers
-    appears once (first/earliest trusted source wins).
+    The ingest step (process_data.py) is the single source of truth for
+    deduplication: CVE/KEV rows keep their stable identifier, news rows
+    dedupe on normalized title. This function only reads the key back.
     """
     seen: set[str] = set()
     result: list[sqlite3.Row] = []
     for row in rows:
-        if row['kind'] in ('cve', 'kev') and row['cve_id']:
-            key = f"cve:{row['cve_id']}"
-        else:
-            key = "story:" + " ".join(''.join(ch.lower() if ch.isalnum() else ' ' for ch in row['title']).split())
+        key = row['dedupe_key'] if 'dedupe_key' in row.keys() else ''
+        if not key:
+            # Fallback for legacy rows before the column was backfilled.
+            if row['kind'] in ('cve', 'kev') and row['cve_id']:
+                key = f"cve:{row['cve_id']}"
+            else:
+                key = "story:" + " ".join(''.join(ch.lower() if ch.isalnum() else ' ' for ch in row['title']).split())
         if key in seen:
             continue
         seen.add(key)

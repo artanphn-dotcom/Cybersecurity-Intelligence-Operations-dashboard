@@ -25,7 +25,10 @@ mkdir -p "$ROOT_DIR/logs" "$ROOT_DIR/data"
 exec 8>"$LOCK_FILE"
 flock -n 8 || { log "another publish is already running; skipping"; exit 0; }
 
-push_pending_commits() {
+# This publisher is only allowed to push index.html — the public dashboard.
+# Manual commits of other files are left in place; a human pushes them
+# separately instead of the cron pipeline sweeping them up.
+push_public_commits() {
   local remote_ref="origin/$BRANCH" ahead
   if ! git -C "$ROOT_DIR" rev-parse --verify "$remote_ref" >/dev/null 2>&1; then
     log "remote tracking ref $remote_ref is unavailable; attempting push"
@@ -35,6 +38,13 @@ push_pending_commits() {
   fi
   ahead="$(git -C "$ROOT_DIR" rev-list --count "$remote_ref..$BRANCH")"
   if (( ahead > 0 )); then
+    # Verify every pending commit only touches index.html.
+    local bad
+    bad="$(git -C "$ROOT_DIR" diff --name-only "$remote_ref..$BRANCH" | grep -v '^index.html$' || true)"
+    if [[ -n "$bad" ]]; then
+      log "pending commits include non-dashboard files ($bad); leaving them for a manual push"
+      return 0
+    fi
     git -C "$ROOT_DIR" push origin "$BRANCH" >> "$LOG_FILE" 2>&1 || fail "git push failed"
     log "published $ahead pending commit(s) to origin/$BRANCH"
   else
@@ -43,7 +53,7 @@ push_pending_commits() {
 }
 
 if [[ -f "$PUBLIC" ]] && cmp -s "$SOURCE" "$PUBLIC"; then
-  push_pending_commits
+  push_public_commits
   exit 0
 fi
 
@@ -60,10 +70,11 @@ staged="$(git -C "$ROOT_DIR" diff --cached --name-only --diff-filter=ACMRTUXB)"
 
 if git -C "$ROOT_DIR" diff --cached --quiet -- "$PUBLIC"; then
   git -C "$ROOT_DIR" reset -- "$PUBLIC" >/dev/null 2>&1 || true
-  push_pending_commits
+  push_public_commits
   exit 0
 fi
 
-git -C "$ROOT_DIR" commit --only index.html -m "Update public threat intelligence dashboard" >> "$LOG_FILE" 2>&1 || fail "git commit failed"
+RUN_ID="$(date -u +%Y%m%dT%H%M%SZ)"
+git -C "$ROOT_DIR" commit --only index.html -m "Update public threat intelligence dashboard (run ${RUN_ID})" >> "$LOG_FILE" 2>&1 || fail "git commit failed"
 git -C "$ROOT_DIR" push origin "$BRANCH" >> "$LOG_FILE" 2>&1 || fail "git push failed; local commit was created but not published"
-log "published index.html to origin/$BRANCH"
+log "published index.html to origin/$BRANCH (run ${RUN_ID})"

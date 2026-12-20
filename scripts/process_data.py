@@ -195,6 +195,7 @@ def db_connect(path: Path) -> sqlite3.Connection:
     CREATE TABLE IF NOT EXISTS items (
       id TEXT PRIMARY KEY,
       kind TEXT NOT NULL,
+      dedupe_key TEXT NOT NULL DEFAULT '',
       title TEXT NOT NULL,
       summary TEXT NOT NULL DEFAULT '',
       url TEXT NOT NULL DEFAULT '',
@@ -217,29 +218,47 @@ def db_connect(path: Path) -> sqlite3.Connection:
     );
     CREATE INDEX IF NOT EXISTS idx_items_kind_published ON items(kind, published_at);
     CREATE INDEX IF NOT EXISTS idx_items_cve ON items(cve_id);
+    CREATE INDEX IF NOT EXISTS idx_items_dedupe_key ON items(dedupe_key);
     CREATE TABLE IF NOT EXISTS runs (
       run_id TEXT PRIMARY KEY, started_at TEXT, completed_at TEXT, item_count INTEGER,
       cve_count INTEGER, incident_count INTEGER, source_failures INTEGER, report_path TEXT
     );
     CREATE TABLE IF NOT EXISTS source_state (
       source_id TEXT PRIMARY KEY,
+      source_name TEXT NOT NULL DEFAULT '',
       last_success TEXT,
+      last_failure TEXT,
+      consecutive_failures INTEGER NOT NULL DEFAULT 0,
       note TEXT
     );
     """)
     return conn
 
 
+def get_source_state_row(conn: sqlite3.Connection, source_id: str) -> sqlite3.Row | None:
+    return conn.execute("SELECT * FROM source_state WHERE source_id = ?", (source_id,)).fetchone()
+
+
 def get_source_state(conn: sqlite3.Connection, source_id: str) -> str:
-    row = conn.execute("SELECT last_success FROM source_state WHERE source_id = ?", (source_id,)).fetchone()
-    return row["last_success"] if row else ""
+    row = get_source_state_row(conn, source_id)
+    return row["last_success"] if row and row["last_success"] else ""
 
 
-def set_source_state(conn: sqlite3.Connection, source_id: str, timestamp: str, note: str = "") -> None:
+def record_source_state(conn: sqlite3.Connection, source_id: str, source_name: str, ok: bool, now: str) -> None:
+    """Update source health: reset on success, increment on failure."""
+    row = get_source_state_row(conn, source_id)
+    if ok:
+        last_success, last_failure, consecutive = now, "", 0
+    else:
+        last_success = row["last_success"] if row else ""
+        last_failure, consecutive = now, (row["consecutive_failures"] if row else 0) + 1
+    note = "ok" if ok else (f"down since {last_failure}" if consecutive == 1 else f"failed {consecutive} consecutive run(s)")
     conn.execute(
-        "INSERT INTO source_state (source_id, last_success, note) VALUES (?, ?, ?) "
-        "ON CONFLICT(source_id) DO UPDATE SET last_success = excluded.last_success, note = excluded.note",
-        (source_id, timestamp, note),
+        "INSERT INTO source_state (source_id, source_name, last_success, last_failure, consecutive_failures, note) "
+        "VALUES (?, ?, ?, ?, ?, ?) "
+        "ON CONFLICT(source_id) DO UPDATE SET source_name=excluded.source_name, last_success=excluded.last_success, "
+        "last_failure=excluded.last_failure, consecutive_failures=excluded.consecutive_failures, note=excluded.note",
+        (source_id, source_name, last_success, last_failure, consecutive, note),
     )
 
 
@@ -251,7 +270,7 @@ def upsert(conn: sqlite3.Connection, item: dict[str, Any]) -> None:
     existing = conn.execute("SELECT first_seen FROM items WHERE id = ?", (item["id"],)).fetchone()
     first_seen = existing["first_seen"] if existing else item["first_seen"]
     item["first_seen"] = first_seen
-    columns = list(item)
+    columns = [c for c in item if _column_exists(conn, c)]
     placeholders = ",".join("?" for _ in columns)
     updates = ",".join(f"{col}=excluded.{col}" for col in columns if col not in {"id", "first_seen"})
     conn.execute(f"INSERT INTO items ({','.join(columns)}) VALUES ({placeholders}) ON CONFLICT(id) DO UPDATE SET {updates}", [item[col] for col in columns])
@@ -259,6 +278,20 @@ def upsert(conn: sqlite3.Connection, item: dict[str, Any]) -> None:
 
 def make_id(kind: str, title: str, url: str) -> str:
     return hashlib.sha256(f"{kind}|{title.lower().strip()}|{url}".encode()).hexdigest()
+
+
+def dedupe_key_for(kind: str, cve_id: str, title: str) -> str:
+    """Stable key used to collapse the same story across feeds.
+
+    CVE/KEV keep their stable identifier; news dedupes on normalized title
+    so the same story reported by two publishers appears once.
+    """
+    if kind == "cve":
+        return f"cve:{cve_id}"
+    if kind == "kev":
+        return f"kev:{cve_id}"
+    normalized_title = re.sub(r"[^a-z0-9]+", " ", title.lower()).strip()
+    return f"story:{normalized_title}"
 
 
 def nvd_items(path: Path, source: str, cutoff: dt.datetime) -> list[dict[str, Any]]:
@@ -306,6 +339,7 @@ def nvd_items(path: Path, source: str, cutoff: dt.datetime) -> list[dict[str, An
             "exploited": 0, "kev_due_date": "", "impact": "PATCH" if (cvss or 0) >= 7 else "MONITOR",
             "category": category, "tags": json.dumps(["cve", severity_from_cvss(cvss).lower(), "nvd"]),
             "first_seen": iso(now_utc()), "last_seen": iso(now_utc()),
+            "dedupe_key": dedupe_key_for("cve", cve_id, cve_id),
             "raw_json": json.dumps({"vector": vector}, ensure_ascii=False)
         })
     return result
@@ -331,6 +365,7 @@ def kev_items(path: Path, source: str) -> list[dict[str, Any]]:
             "cwe": "", "exploited": 1, "kev_due_date": due, "impact": "IMMEDIATE",
             "category": "Cybersecurity",
             "tags": json.dumps(["kev", "exploited", "critical"]), "first_seen": iso(now_utc()), "last_seen": iso(now_utc()),
+            "dedupe_key": dedupe_key_for("kev", cve_id, cve_id),
             "raw_json": json.dumps(entry, ensure_ascii=False)
         })
     return result
@@ -382,6 +417,7 @@ def rss_items(path: Path, source: str, cutoff: dt.datetime) -> list[dict[str, An
             "affected": "", "cwe": "", "exploited": int("exploited" in tags or "zero-day" in tags), "kev_due_date": "",
             "impact": impact, "category": category, "tags": json.dumps(tags),
             "first_seen": iso(now_utc()), "last_seen": iso(now_utc()),
+            "dedupe_key": dedupe_key_for("incident", "", title),
             "raw_json": json.dumps(entry, ensure_ascii=False)
         })
     return result
@@ -397,6 +433,14 @@ def main() -> int:
     conn = db_connect(root / "data" / "intelligence.db")
     # Backfill the category column on databases created before it was added.
     conn.execute("ALTER TABLE items ADD COLUMN category TEXT NOT NULL DEFAULT 'General IT'") if not _column_exists(conn, "category") else None
+    conn.execute("ALTER TABLE items ADD COLUMN dedupe_key TEXT NOT NULL DEFAULT ''") if not _column_exists(conn, "dedupe_key") else None
+    # Backfill dedupe_key on rows created before the column existed so the
+    # report generator can trust the DB as the single source of truth.
+    stale = conn.execute("SELECT id, kind, cve_id, title FROM items WHERE dedupe_key = ''").fetchall()
+    for row in stale:
+        key = dedupe_key_for(row["kind"], row["cve_id"] or "", row["title"] or "")
+        conn.execute("UPDATE items SET dedupe_key = ? WHERE id = ?", (key, row["id"]))
+    conn.commit()
     cutoff_hours = 24
     source_names: dict[str, str] = {}
     try:
@@ -416,21 +460,19 @@ def main() -> int:
             collected.extend(kev_items(path, "CISA KEV"))
         else:
             collected.extend(rss_items(path, source_names.get(key, key.replace("_", " ").title()), cutoff))
-    # One source of truth: collapse repeated feed entries by normalized title.
-    # Keep CVEs/KEV by their stable IDs and keep the first trusted publication.
+    # One source of truth: collapse repeated feed entries by a stable key so the
+    # DB itself enforces the invariant and the report generator can trust it.
+    # CVE/KEV keep their stable identifier; news dedupes on normalized title.
     deduped: list[dict[str, Any]] = []
     seen: set[str] = set()
     for item in collected:
-        if item["kind"] == "cve":
-            dedupe_key = f"cve:{item['cve_id']}"
-        elif item["kind"] == "kev":
-            dedupe_key = f"kev:{item['cve_id']}"
-        else:
-            normalized_title = re.sub(r"[^a-z0-9]+", " ", item["title"].lower()).strip()
-            dedupe_key = f"story:{normalized_title}"
-        if dedupe_key in seen:
+        key = item.get("dedupe_key", "")
+        if not key:
+            key = dedupe_key_for(item["kind"], item.get("cve_id", ""), item.get("title", ""))
+            item["dedupe_key"] = key
+        if key in seen:
             continue
-        seen.add(dedupe_key)
+        seen.add(key)
         deduped.append(item)
     collected = deduped
     kev_ids = {row["cve_id"] for row in collected if row["kind"] == "kev"}
@@ -444,13 +486,16 @@ def main() -> int:
                 item["tags"] = json.dumps(sorted(set(json.loads(item["tags"]) + ["kev", "exploited"])))
     for item in collected:
         upsert(conn, item)
-    # Track NVD source health in source_state so the collector can use incremental windows.
-    nvd_file = run_dir / "nvd.data"
-    if nvd_file.exists():
-        set_source_state(conn, "nvd", iso(now_utc()), "last fetch succeeded")
-    else:
-        set_source_state(conn, "nvd", get_source_state(conn, "nvd"), "last fetch failed")
-    failures = sum(1 for row in read_status(root / "data" / "status" / f"status-{args.run_id}.jsonl") if row.get("status") != "ok")
+    # Track per-source health in source_state so the report can surface which
+    # feeds have been dead for how long, not just "N failed in the last run".
+    status_rows = read_status(root / "data" / "status" / f"status-{args.run_id}.jsonl")
+    now = iso(now_utc())
+    for row in status_rows:
+        sid = row.get("source_id", "")
+        if not sid:
+            continue
+        record_source_state(conn, sid, row.get("source_name", sid), row.get("status") == "ok", now)
+    failures = sum(1 for row in status_rows if row.get("status") != "ok")
     conn.execute("INSERT OR REPLACE INTO runs VALUES (?, ?, ?, ?, ?, ?, ?, ?)", (args.run_id, iso(now_utc()), iso(now_utc()), len(collected), sum(i["kind"] == "cve" for i in collected), sum(i["kind"] == "incident" for i in collected), failures, ""))
     # Prune run metadata older than 14 days; item history is kept indefinitely.
     conn.execute("DELETE FROM runs WHERE started_at < ?", (iso(now_utc() - dt.timedelta(days=14)),))
