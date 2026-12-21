@@ -121,7 +121,7 @@ The project uses a straightforward collection and processing pipeline:
                  │  Interactive Dashboard   │
                  └──────────────────────────┘
 ```
-
+[![Architecture diagram](https://gitdiagram.com/diagram-badge.svg)](https://gitdiagram.com/artanphn-dotcom/cybersecurity-intelligence-operations-dashboard?utm_source=readme&utm_medium=badge)
 ### Technology Stack
 
 | Component | Technology |
