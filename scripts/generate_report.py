@@ -288,7 +288,7 @@ def main() -> int:
 * {{ box-sizing:border-box }} html {{ scroll-behavior:smooth }}
 body {{ margin:0; background:linear-gradient(180deg,var(--bg-alt) 0%,var(--bg) 200px); color:var(--text); font-family:var(--body); line-height:1.55; min-height:100% }}
 a {{ color:var(--blue); text-decoration:none }} a:hover {{ color:var(--blue-strong) }} button,input,select {{ font:inherit }} [hidden] {{ display:none!important }}
-.topbar {{ position:sticky; top:0; z-index:20; backdrop-filter:blur(12px); background:rgba(11,29,56,.86); border-bottom:1px solid rgba(255,255,255,.08); box-shadow:0 10px 20px rgba(8,16,24,.12) }}
+.topbar {{ position: sticky; top:0; z-index:10; backdrop-filter:blur(12px); background:rgba(17,29,45,.86); border-bottom:1px solid rgba(255,255,255,.08); box-shadow:0 8px 16px rgba(0,0,0,.08); padding:0 22px; min-height:64px; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap }}
 .topbar-inner {{ max-width:1320px; margin:0 auto; padding:0 22px; min-height:64px; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap }}
 .brand {{ display:flex; align-items:center; gap:10px }}
 .brand-mark {{ width:32px; height:32px; border-radius:9px; background:linear-gradient(135deg,#2a6de6,#73b8ff); position:relative; box-shadow:inset 0 0 0 1px rgba(255,255,255,.18) }}
